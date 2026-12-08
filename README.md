@@ -36,7 +36,7 @@ before you run `build`.
 If a build fails, fix `packages/<name>/<name>.spec` and run `build` again.
 If a package can't build on one of the chroots in `copr.conf` (say, its
 Fedora release is too old), list that chroot in its `package.conf` as
-`EXCLUDE_CHROOTS="fedora-43-x86_64"` and `build` skips it.
+`EXCLUDE_CHROOTS="fedora-44-x86_64"` and `build` skips it.
 
 `update` and `bump` only change a spec's `Version`. If the spec also pins
 something that changes with each release (submodule commits, bundled
