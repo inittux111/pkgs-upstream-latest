@@ -5,7 +5,7 @@
 %global app_id org.squidowl.halloy
 
 Name:           halloy
-Version:        2026.10
+Version:        2026.10.1
 Release:        1%{?dist}
 Summary:        IRC application written in Rust
 
@@ -61,5 +61,8 @@ install -Dpm 0644 -t %{buildroot}%{_metainfodir} assets/linux/%{app_id}.appdata.
 %{_metainfodir}/%{app_id}.appdata.xml
 
 %changelog
+* Wed Dec 09 2026 Maarten van der Rijst <github@feedmebits.nl> - 2026.10.1-1
+- Update to 2026.10.1
+
 * Tue Nov 17 2026 Maarten <github@feedmebits.nl> - 2026.10-1
 - Initial package
