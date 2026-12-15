@@ -12,7 +12,7 @@
 %global __requires_exclude_from ^/opt/teams-for-linux/.*$
 
 Name:           teams-for-linux
-Version:        2.34.0
+Version:        2.35.0
 Release:        1%{?dist}
 Summary:        Unofficial Microsoft Teams for Linux client
 
@@ -71,6 +71,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 
 %changelog
+* Tue Dec 15 2026 Maarten van der Rijst <github@feedmebits.nl> - 2.35.0-1
+- Update to 2.35.0
+
 * Sat Dec 12 2026 Maarten van der Rijst <github@feedmebits.nl> - 2.34.0-1
 - Update to 2.34.0
 
