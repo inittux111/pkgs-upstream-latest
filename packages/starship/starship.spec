@@ -6,7 +6,7 @@
 # dependency versions pinned to upstream's Cargo.lock.
 
 Name:           starship
-Version:        1.28.0
+Version:        1.28.1
 Release:        1%{?dist}
 Summary:        Minimal, blazing-fast and infinitely customizable prompt for any shell
 
@@ -53,6 +53,9 @@ target/release/%{name} completions fish >%{buildroot}%{fish_completions_dir}/%{n
 %{fish_completions_dir}/%{name}.fish
 
 %changelog
+* Sat Dec 19 2026 Maarten van der Rijst <github@feedmebits.nl> - 1.28.1-1
+- Update to 1.28.1
+
 * Sun Dec 06 2026 Maarten van der Rijst <github@feedmebits.nl> - 1.28.0-1
 - Update to 1.28.0
 
