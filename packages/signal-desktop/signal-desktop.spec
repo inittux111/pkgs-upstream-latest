@@ -13,7 +13,7 @@
 %global __requires_exclude_from ^/opt/Signal/.*$
 
 Name:           signal-desktop
-Version:        8.39.2
+Version:        8.39.3
 Release:        1%{?dist}
 Summary:        Private messaging from your desktop
 
@@ -88,6 +88,9 @@ touch /opt/Signal/.signal-postinst || :
 %{_datadir}/polkit-1/actions/org.signalapp.signal-desktop.*.policy
 
 %changelog
+* Sat Dec 19 2026 Maarten van der Rijst <github@feedmebits.nl> - 8.39.3-1
+- Update to 8.39.3
+
 * Fri Dec 18 2026 Maarten van der Rijst <github@feedmebits.nl> - 8.39.2-1
 - Update to 8.39.2
 
