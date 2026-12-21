@@ -12,7 +12,7 @@
 %global __requires_exclude_from ^/opt/Vesktop/.*$
 
 Name:           vesktop
-Version:        1.7.2
+Version:        1.7.3
 Release:        1%{?dist}
 Summary:        Custom Discord desktop app with Vencord built in
 
@@ -71,6 +71,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/vesktop.desktop
 %{_datadir}/icons/hicolor/scalable/apps/vesktop.svg
 
 %changelog
+* Mon Dec 21 2026 Maarten <github@feedmebits.nl> - 1.7.3-1
+- Update to 1.7.3
+
 * Fri Nov 27 2026 Maarten van der Rijst <github@feedmebits.nl> - 1.7.2-1
 - Update to 1.7.2
 
