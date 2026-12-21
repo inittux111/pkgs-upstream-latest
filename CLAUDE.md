@@ -24,6 +24,9 @@ spec. For example:
   whatsup-desktop build from source.
 - No RPM or DEB is published.
 
+If upstream has no releases at all, follow a branch instead: add it with
+`./pkg add <name> <upstream> --snapshot` (see "Snapshots" in README.md).
+
 Repackaged apps (usually Electron) go under `/opt/<name>`. Exclude the
 bundled libraries from automatic provides and requires, and list the runtime
 dependencies by hand (see teams-for-linux.spec). Upstream RPMs often leave out

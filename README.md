@@ -21,6 +21,8 @@ sudo dnf install copr-cli rpmdevtools rpm-build jq gh
 ./pkg add <name> github:owner/repo    # otherwise: give the upstream,
 ./pkg add <name> gitlab:group/project #   on GitHub or GitLab
 ./pkg add <name> https://gitlab.com/group/project   # a URL works too
+./pkg add <name> github:owner/repo --snapshot       # no releases: follow
+                                                    #   its main branch
 ./pkg build <name>                    # start its build on COPR
 git add packages/<name> && git commit -m "Add <name>" && git push
 ```
@@ -37,6 +39,38 @@ If a build fails, fix `packages/<name>/<name>.spec` and run `build` again.
 If a package can't build on one of the chroots in `copr.conf` (say, its
 Fedora release is too old), list that chroot in its `package.conf` as
 `EXCLUDE_CHROOTS="fedora-44-x86_64"` and `build` skips it.
+
+### Snapshots: following a branch instead of releases
+
+For a project that has no releases yet, or whose latest code you want
+anyway, add `--snapshot`, which follows the latest commit of its default
+branch (`main` or `master`), or `--branch=<name>` for another branch:
+
+```bash
+./pkg add openbnet github:GloriousEggroll/openbnet --snapshot
+```
+
+This writes `TRACK="commits"` (and `BRANCH`) to its `package.conf`, and a
+spec that builds the commit in `%global commit`. Its version is
+`<base>~<YYYYMMDD.HHMM>git<short sha>`, for example
+`0.1.0~20261221.0657gite03c27a`, from the commit's date in UTC, so newer
+commits always get a higher version. `<base>` is the version in upstream's
+`Cargo.toml`, else 0; set `SNAPSHOT_BASE` in `package.conf` to choose it
+yourself. Because of the `~`, the snapshots sort below a `<base>` release,
+so a real release wins once there is one.
+
+`update` and `bump` set both `Version` and `%global commit` (for `bump`,
+give a snapshot version: `./pkg bump openbnet 0.1.0~20261221.0557git87711fe`).
+So that a busy upstream isn't rebuilt on every run, `update` takes a new
+commit only once the spec's commit is `SNAPSHOT_MIN_HOURS` old (copr.conf,
+default 24; a `package.conf` can set its own). `./pkg list` shows when it
+will.
+
+When upstream starts releasing, remove `TRACK` and `BRANCH` from
+`package.conf`, and change the spec's `Source0` and `%prep` back to
+`%{version}`. Its next release sorts above the snapshots.
+
+### Specs that pin more than the version
 
 `update` and `bump` only change a spec's `Version`. If the spec also pins
 something that changes with each release (submodule commits, bundled
