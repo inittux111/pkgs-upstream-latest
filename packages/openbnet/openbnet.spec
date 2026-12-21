@@ -10,7 +10,7 @@
 
 Name:           openbnet
 Version:        0.1.0~20261221.0657gite03c27a
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Open source Battle.net client for Linux
 
 License:        GPL-3.0-or-later
@@ -37,6 +37,10 @@ BuildRequires:  mingw64-winpthreads-static
 # Games start with umu-run: /usr/bin/umu-run if installed, else a copy
 # embedded in openbnet, which is a Python zipapp.
 Requires:       python3
+# Loaded at runtime (dlopen), so rpm doesn't see them: libpulse for sound,
+# libxkbcommon-x11 for the keyboard on X11.
+Requires:       pulseaudio-libs
+Requires:       libxkbcommon-x11
 Requires:       hicolor-icon-theme
 
 %description
@@ -81,5 +85,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/openbattlenet.desktop
 %{_datadir}/icons/hicolor/scalable/apps/openbattlenet.svg
 
 %changelog
+* Mon Dec 21 2026 Maarten <github@feedmebits.nl> - 0.1.0~20261221.0657gite03c27a-2
+- Require the libraries it loads at runtime (libpulse, libxkbcommon-x11)
+
 * Mon Dec 21 2026 Maarten <github@feedmebits.nl> - 0.1.0~20261221.0657gite03c27a-1
 - Initial package
