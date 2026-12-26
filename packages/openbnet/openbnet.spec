@@ -1,47 +1,58 @@
-# Built from source: openbnet publishes no releases, packages or binaries yet.
-# This is a snapshot of the latest commit (TRACK="commits" in package.conf):
-# pkg update sets Version and this commit. cargo downloads the crates at
-# build time (COPR_ENABLE_NET=on in copr.conf).
-%global commit 80afbb161e1f268b0e72d0295a619259aece1c8f
+# Repackaged from OpenBattlenet's official RPMs. They bundle WPE WebKit 2.54,
+# which Fedora doesn't ship, to show the shop's pages inside the window.
+#
+# Upstream builds an RPM per Fedora release, linked against that release's
+# libraries (ICU, libxml2), so each chroot repackages its own. A newer Fedora
+# than upstream builds for (rawhide) gets the newest one. When upstream adds or
+# drops a release, change the Sources and the %%if in %%prep.
 
-# The release profile strips the programs (strip = true in Cargo.toml), so
-# there is no debug information to package.
 %global debug_package %{nil}
+%global __strip /bin/true
+# The programs look for their files in these fixed places, so they stay there
+# instead of moving to /opt; no Fedora package owns them.
+%global wpedir /usr/lib/openbattlenet
+# Don't export the bundled WPE WebKit, or require it from another package. The
+# other library dependencies are left to rpm, so that dnf notices when a Fedora
+# release no longer has a library the programs were linked against.
+%global __provides_exclude_from ^(%{wpedir}|%{_libexecdir}/openbnet)/.*$
+%global __requires_exclude ^libWPE.*$
 
 Name:           openbnet
-Version:        0.1.0~20261226.0401git80afbb1
+Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Open source Battle.net client for Linux
 
 License:        GPL-3.0-or-later
 URL:            https://github.com/GloriousEggroll/openbnet
-Source0:        %{url}/archive/%{commit}/%{name}-%{commit}.tar.gz
+Source0:        %{url}/releases/download/v%{version}/openbattlenet-%{version}-1.fc44.x86_64.rpm
+Source1:        %{url}/releases/download/v%{version}/openbattlenet-%{version}-1.fc45.x86_64.rpm
+ExclusiveArch:  x86_64
 
-BuildRequires:  cargo
-BuildRequires:  rust
-BuildRequires:  gcc
-BuildRequires:  gcc-c++
-BuildRequires:  cmake
+BuildRequires:  cpio
 BuildRequires:  desktop-file-utils
-# openbnet-webview, the sign-in window
-BuildRequires:  pkgconfig(gtk4)
-BuildRequires:  pkgconfig(webkitgtk-6.0)
-# openbnet-gamelogin.exe, which signs games in: a Windows program
-BuildRequires:  rust-std-static-x86_64-pc-windows-gnu
-BuildRequires:  mingw64-gcc
-BuildRequires:  mingw64-winpthreads-static
-# Not built: openbnet-webpane, which shows the shop's pages inside the window,
-# needs WPE WebKit 2.54, which Fedora doesn't ship. Without it openbnet opens
-# the shop in the web browser instead.
 
-# Games start with umu-run: /usr/bin/umu-run if installed, else a copy
-# embedded in openbnet, which is a Python zipapp.
+# The upstream RPM's own dependencies: the sandbox of WPE WebKit, and python3
+# for the umu-run embedded in openbattlenet, which is a Python zipapp.
+Requires:       bubblewrap
 Requires:       python3
-# Loaded at runtime (dlopen), so rpm doesn't see them: libpulse for sound,
-# libxkbcommon-x11 for the keyboard on X11.
-Requires:       pulseaudio-libs
-Requires:       libxkbcommon-x11
+Requires:       xdg-dbus-proxy
+# Loaded at runtime (dlopen), so rpm doesn't see them; also from the upstream RPM.
+Requires:       libEGL.so.1()(64bit)
+Requires:       libX11-xcb.so.1()(64bit)
+Requires:       libX11.so.6()(64bit)
+Requires:       libXcursor.so.1()(64bit)
+Requires:       libXi.so.6()(64bit)
+Requires:       libdbus-1.so.3()(64bit)
+Requires:       libpulse-simple.so.0()(64bit)
+Requires:       libpulse.so.0()(64bit)
+Requires:       libwayland-client.so.0()(64bit)
+Requires:       libwayland-egl.so.1()(64bit)
+Requires:       libxcb.so.1()(64bit)
+Requires:       libxkbcommon-x11.so.0()(64bit)
 Requires:       hicolor-icon-theme
+Recommends:     gstreamer1-plugins-base
+Recommends:     gstreamer1-plugins-good
+Recommends:     vulkan-loader
 
 %description
 OpenBattlenet is an open-source game launcher for Battle.net titles on
@@ -52,25 +63,21 @@ Entertainment.
 
 
 %prep
-%autosetup -p1 -n openbnet-%{commit}
+%setup -q -c -T
+%if 0%{?fedora} == 44
+rpm2cpio %{SOURCE0} | cpio -idm --quiet
+%else
+rpm2cpio %{SOURCE1} | cpio -idm --quiet
+%endif
+# Installed by %%license and %%doc instead.
+mv usr/share/licenses/openbattlenet/COPYING .
+mv usr/share/doc/openbattlenet/{NOTICE,README.md} .
+rm -r usr/share/licenses usr/share/doc
 
 %build
-export RUSTFLAGS="%{build_rustflags}"
-cargo build --release --locked -p openbnet -p openbnet-webview -p openbnet-voice
-# Fedora's RUSTFLAGS are for Linux programs only.
-RUSTFLAGS="" cargo build --release --locked -p openbnet-gamelogin --target x86_64-pc-windows-gnu
 
 %install
-# openbattlenet finds its helpers in ../libexec/openbnet.
-install -Dpm 0755 target/release/openbattlenet %{buildroot}%{_bindir}/openbattlenet
-install -Dpm 0755 -t %{buildroot}%{_libexecdir}/openbnet \
-    target/release/openbnet-webview \
-    target/release/openbnet-voice \
-    target/x86_64-pc-windows-gnu/release/openbnet-gamelogin.exe
-install -Dpm 0644 crates/openbnet/assets/openbattlenet.desktop \
-    %{buildroot}%{_datadir}/applications/openbattlenet.desktop
-install -Dpm 0644 crates/openbnet/assets/openbattlenet.svg \
-    %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/openbattlenet.svg
+cp -a usr %{buildroot}/
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/openbattlenet.desktop
@@ -78,25 +85,25 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/openbattlenet.desktop
 
 %files
 %license COPYING NOTICE
-%doc README.md docs/ACCOUNT-SAFETY.md docs/PRIVACY.md
+%doc README.md
 %{_bindir}/openbattlenet
 %{_libexecdir}/openbnet/
+%{wpedir}/
 %{_datadir}/applications/openbattlenet.desktop
 %{_datadir}/icons/hicolor/scalable/apps/openbattlenet.svg
 
 %changelog
-<<<<<<< HEAD
+* Sat Dec 26 2026 Maarten <github@feedmebits.nl> - 0.1.0-1
+- Update to 0.1.0
+- Follow upstream's releases instead of its commits
+- Repackage the official RPMs, which also show the shop inside the window
+
 * Sat Dec 26 2026 Maarten van der Rijst <github@feedmebits.nl> - 0.1.0~20261226.0401git80afbb1-1
 - Update to 0.1.0~20261226.0401git80afbb1
 
 * Wed Dec 23 2026 Maarten van der Rijst <github@feedmebits.nl> - 0.1.0~20261223.2038git22661cd-1
 - Update to 0.1.0~20261223.2038git22661cd
 
-=======
-* Sat Dec 26 2026 Maarten <github@feedmebits.nl> - 0.1.0~20261226.0401git80afbb1-1
-- Update to 0.1.0~20261226.0401git80afbb1
-
->>>>>>> 9491c31 (openbnet: update to 0.1.0~20261226.0401git80afbb1)
 * Tue Dec 22 2026 Maarten <github@feedmebits.nl> - 0.1.0~20261222.1704git47cda2a-1
 - Update to 0.1.0~20261222.1704git47cda2a
 
