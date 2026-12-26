@@ -2,14 +2,14 @@
 # This is a snapshot of the latest commit (TRACK="commits" in package.conf):
 # pkg update sets Version and this commit. cargo downloads the crates at
 # build time (COPR_ENABLE_NET=on in copr.conf).
-%global commit 22661cdd2769f200ad6c2d70c0e29143fddc81e6
+%global commit 80afbb161e1f268b0e72d0295a619259aece1c8f
 
 # The release profile strips the programs (strip = true in Cargo.toml), so
 # there is no debug information to package.
 %global debug_package %{nil}
 
 Name:           openbnet
-Version:        0.1.0~20261223.2038git22661cd
+Version:        0.1.0~20261226.0401git80afbb1
 Release:        1%{?dist}
 Summary:        Open source Battle.net client for Linux
 
@@ -85,6 +85,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/openbattlenet.desktop
 %{_datadir}/icons/hicolor/scalable/apps/openbattlenet.svg
 
 %changelog
+* Sat Dec 26 2026 Maarten van der Rijst <github@feedmebits.nl> - 0.1.0~20261226.0401git80afbb1-1
+- Update to 0.1.0~20261226.0401git80afbb1
+
 * Wed Dec 23 2026 Maarten van der Rijst <github@feedmebits.nl> - 0.1.0~20261223.2038git22661cd-1
 - Update to 0.1.0~20261223.2038git22661cd
 
