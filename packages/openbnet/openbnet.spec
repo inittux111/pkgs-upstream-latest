@@ -85,12 +85,18 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/openbattlenet.desktop
 %{_datadir}/icons/hicolor/scalable/apps/openbattlenet.svg
 
 %changelog
+<<<<<<< HEAD
 * Sat Dec 26 2026 Maarten van der Rijst <github@feedmebits.nl> - 0.1.0~20261226.0401git80afbb1-1
 - Update to 0.1.0~20261226.0401git80afbb1
 
 * Wed Dec 23 2026 Maarten van der Rijst <github@feedmebits.nl> - 0.1.0~20261223.2038git22661cd-1
 - Update to 0.1.0~20261223.2038git22661cd
 
+=======
+* Sat Dec 26 2026 Maarten <github@feedmebits.nl> - 0.1.0~20261226.0401git80afbb1-1
+- Update to 0.1.0~20261226.0401git80afbb1
+
+>>>>>>> 9491c31 (openbnet: update to 0.1.0~20261226.0401git80afbb1)
 * Tue Dec 22 2026 Maarten <github@feedmebits.nl> - 0.1.0~20261222.1704git47cda2a-1
 - Update to 0.1.0~20261222.1704git47cda2a
 
